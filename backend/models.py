@@ -1,12 +1,8 @@
-from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime
-
-
-db = SQLAlchemy()
+from extensions import db
 
 # ==================== MODELS ====================
 
-# START Of Models
+
 
 class User(db.Model):
     __tablename__ = 'user'
