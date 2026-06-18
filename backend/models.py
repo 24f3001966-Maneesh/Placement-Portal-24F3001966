@@ -1,6 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
-from werkzeug.security import generate_password_hash, check_password_hash
+
 
 db = SQLAlchemy()
 
@@ -19,14 +19,6 @@ class User(db.Model):
     # One-to-One Relationships for profiles
     student_profile = db.relationship('Student', backref='user', uselist=False, cascade="all, delete-orphan")
     company_profile = db.relationship('Company', backref='user', uselist=False, cascade="all, delete-orphan")
-
-    def set_password(self, password):
-        # Hashes the password and stores it.
-        self.password_hash = generate_password_hash(password)
-
-    def check_password(self, password):
-        # Verifies the password against the stored hash.
-        return check_password_hash(self.password_hash, password)
 
     def to_dict(self):
         return {
