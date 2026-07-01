@@ -45,7 +45,9 @@ class Company(db.Model):
             "company_name": self.company_name,
             "industry": self.industry,
             "hr_email": self.hr_email,
+            "hr_contact": self.hr_contact,
             "approval_status": self.approval_status,
+            "website": self.website,
             "is_active": self.is_active
         }
 

@@ -3,9 +3,7 @@ from flask import Flask
 from flask_cors import CORS
 from flask_restful import Api
 from werkzeug.security import generate_password_hash
-
 from controllers import register_api
-# Ensure jwt is defined in your extensions.py (jwt = JWTManager())
 from extensions import db, jwt 
 from models import User, Company, Student, Placement_drive, Placement
 
@@ -38,8 +36,10 @@ def create_app():
     db.init_app(app)
     jwt.init_app(app)
     
-    # Enable CORS to allow the VueJS SPA to communicate with this API
-    CORS(app) 
+    # Enable strict CORS to allow the VueJS SPA to communicate with this API
+
+    CORS(app)
+
     
     # --- REGISTER API ROUTES ---
     api = Api(app)

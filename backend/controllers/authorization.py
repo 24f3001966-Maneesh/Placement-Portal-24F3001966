@@ -60,17 +60,19 @@ class LoginResource(Resource):
         data = request.get_json()
         user = User.query.filter_by(username=data.get('username')).first()
         
+        # If they were rejected (deleted), they will get stopped right here:
         if not user or not check_password_hash(user.password_hash, data.get('password')):
             return {"message": "Invalid credentials"}, 401
 
-        # Check Company Approval Status 
+        # --- STRICT COMPANY PENDING CHECK ---
         if user.role == 'Company':
             company = Company.query.filter_by(user_id=user.id).first()
-            if company and company.approval_status == 'rejected':
-                return {"message": "Your registration has been rejected by the Admin."}, 403
+            if company and company.approval_status == 'pending':
+                # Blocks login if they are still sitting in the Admin's queue
+                return {"message": "Please wait for Admin approval to log in."}, 403
+        # -------------------------------------
 
-        # THE FIX IS HERE: 
-        # Make the identity a string, and put the dictionary in additional_claims
+        # Generate token only if checks pass
         access_token = create_access_token(
             identity=str(user.username),
             additional_claims={"user_id": user.id, "role": user.role}
