@@ -16,6 +16,7 @@ import AdminCompaniesView from '../views/AdminCompaniesView.vue'
 import AdminManageDrivesView from '../views/AdminManageDrivesView.vue'
 import AdminManageStudentsView from '../views/AdminManageStudentsView.vue'
 import AdminSummaryView from '../views/AdminSummaryView.vue'
+import AdminViewApplications from '../views/AdminViewApplications.vue'
 
 // 4. Company Views
 import CreateDriveView from '../views/CreateDriveView.vue'
@@ -24,9 +25,9 @@ import CompanyProfileView from '../views/CompanyProfileView.vue'
 import CompanyEditDriveView from '../views/CompanyEditDriveView.vue'
 
 // 5. Student Views
+import StudentProfileView from '../views/StudentProfileView.vue'
 import StudentDriveDetailsView from '../views/StudentDriveDetailsView.vue'
 import StudentApplicationHistoryView from '../views/StudentApplicationHistoryView.vue'
-
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -52,7 +53,7 @@ const router = createRouter({
     { path: '/admin/drives', name: 'AdminManageDrives', component: AdminManageDrivesView, meta: { requiresAuth: true, role: 'Admin' } },
     { path: '/admin/students', name: 'AdminManageStudents', component: AdminManageStudentsView, meta: { requiresAuth: true, role: 'Admin' } },
     { path: '/admin/summary', name: 'AdminSummary', component: AdminSummaryView, meta: { requiresAuth: true, role: 'Admin' } },
-
+    { path: '/admin/drives/:id/applications', name: 'AdminViewApplications', component: AdminViewApplications, meta: { requiresAuth: true, role: 'Admin' } },
     // --- Company Routes ---
     { path: '/company/dashboard', name: 'CompanyDashboard', component: CompanyDashboardView, meta: { requiresAuth: true, role: 'Company' } },
     { path: '/company/profile', name: 'CompanyProfile', component: CompanyProfileView, meta: { requiresAuth: true, role: 'Company' } },
@@ -61,9 +62,9 @@ const router = createRouter({
     { path: '/company/drive/:id/applicants', name: 'CompanyApplicants', component: CompanyApplicantsView, meta: { requiresAuth: true, role: 'Company' } },
     
     
-
     // --- Student Routes ---
     { path: '/student/dashboard', name: 'StudentDashboard', component: StudentDashboardView, meta: { requiresAuth: true, role: 'Student' } },
+    { path: '/student/profile', name: 'StudentProfile', component: StudentProfileView, meta: { requiresAuth: true, role: 'Student' } },
     { path: '/student/drive/:id', name: 'StudentDriveDetails', component: StudentDriveDetailsView, meta: { requiresAuth: true, role: 'Student' } },
     { path: '/student/history', name: 'StudentHistory', component: StudentApplicationHistoryView, meta: { requiresAuth: true, role: 'Student' } }
   ]

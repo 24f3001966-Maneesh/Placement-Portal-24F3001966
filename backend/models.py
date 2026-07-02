@@ -42,12 +42,13 @@ class Company(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
+            "user_id": self.user_id,
             "company_name": self.company_name,
             "industry": self.industry,
-            "hr_email": self.hr_email,
             "hr_contact": self.hr_contact,
-            "approval_status": self.approval_status,
+            "hr_email": self.hr_email,
             "website": self.website,
+            "approval_status": self.approval_status,
             "is_active": self.is_active
         }
 
@@ -72,10 +73,16 @@ class Student(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
+            "user_id": self.user_id,
             "student_name": self.student_name,
             "department": self.department,
+            "student_id_number": self.student_id_number,
+            "contact_info": self.contact_info,
+            "student_email": self.student_email,
             "cgpa": self.cgpa,
             "skills": self.skills,
+            "experience": self.experience,
+            "resume_path": self.resume_path,
             "is_active": self.is_active
         }
 
@@ -102,6 +109,12 @@ class Placement_drive(db.Model):
             "company_id": self.company_id,
             "drive_name": self.drive_name,
             "job_title": self.job_title,
+            "job_description": self.job_description,
+            "skills_required": self.skills_required,
+            "eligibility_criteria": self.eligibility_criteria,
+            "salary": self.salary,
+            "location": self.location,
+            "application_deadline": self.application_deadline.isoformat() if self.application_deadline else None,
             "status": self.status
         }
 
@@ -123,8 +136,8 @@ class Application(db.Model):
             "id": self.id,
             "student_id": self.student_id,
             "drive_id": self.drive_id,
-            "status": self.status,
-            "application_date": self.application_date.isoformat() if self.application_date else None
+            "application_date": self.application_date.isoformat() if self.application_date else None,
+            "status": self.status
         }
 
 class Placement(db.Model):

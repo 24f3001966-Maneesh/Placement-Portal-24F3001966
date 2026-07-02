@@ -65,7 +65,15 @@ class AdminDriveManagementResource(Resource):
         if claims.get('role') != 'Admin': 
             return {"message": "Unauthorized"}, 403
             
-        return [d.to_dict() for d in Placement_drive.query.all()], 200
+        drives = Placement_drive.query.all()
+        result = []
+        for d in drives:
+            drive_data = d.to_dict()
+            # Manually inject the company name into the dictionary
+            drive_data['company_name'] = d.company.company_name  
+            result.append(drive_data)
+            
+        return result, 200
 
     @jwt_required()
     def patch(self, drive_id):
@@ -81,3 +89,36 @@ class AdminDriveManagementResource(Resource):
             db.session.commit()
             return {"message": f"Drive status updated to {action}"}, 200
         return {"message": "Invalid action"}, 400
+    
+
+class AdminDriveApplicationsResource(Resource):
+    @jwt_required()
+    def get(self, drive_id):
+        claims = get_jwt()
+        if claims.get('role') != 'Admin': 
+            return {"message": "Unauthorized"}, 403
+            
+        drive = Placement_drive.query.get_or_404(drive_id)
+        applications = Application.query.filter_by(drive_id=drive_id).all()
+        
+        # Serialize applications and explicitly attach student details
+        app_data = []
+        for app in applications:
+            app_dict = app.to_dict()
+            student = Student.query.get(app.student_id)
+            if student:
+                app_dict['student_name'] = student.student_name
+                app_dict['student_email'] = student.student_email
+                app_dict['student_id_number'] = student.student_id_number
+                app_dict['department'] = student.department
+                app_dict['cgpa'] = student.cgpa
+            app_data.append(app_dict)
+            
+        # Serialize drive and attach company name
+        drive_info = drive.to_dict()
+        drive_info['company_name'] = drive.company.company_name if drive.company else "Unknown"
+
+        return {
+            "drive": drive_info,
+            "applications": app_data
+        }, 200    

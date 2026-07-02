@@ -2,7 +2,7 @@ from flask import request
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt
 from extensions import db
-from models import Company, Placement_drive, Application, Placement
+from models import Company, Placement_drive, Application, Placement ,Student
 from datetime import datetime
 
 class CompanyDashboardResource(Resource):
@@ -133,6 +133,7 @@ class CompanyDriveItemResource(Resource):
         return {"message": "Drive status updated"}, 200
 
 
+
 class CompanyApplicationManagementResource(Resource):
     @jwt_required()
     def get(self, drive_id):
@@ -147,7 +148,25 @@ class CompanyApplicationManagementResource(Resource):
             return {"message": "Unauthorized"}, 403
         
         applications = Application.query.filter_by(drive_id=drive.id).all()
-        return [a.to_dict() for a in applications], 200
+        
+        # --- NEW LOGIC: Merge Student Data into the Application Data ---
+        results = []
+        for app in applications:
+            app_dict = app.to_dict()
+            
+            # Fetch the actual student record using the foreign key
+            student = Student.query.get(app.student_id)
+            
+            if student:
+                # Inject the student's details directly into the dictionary so Vue can read them
+                app_dict['student_name'] = student.student_name
+                app_dict['department'] = student.department
+                app_dict['student_id_number'] = student.student_id_number
+                app_dict['cgpa'] = student.cgpa
+            
+            results.append(app_dict)
+            
+        return results, 200
 
     @jwt_required()
     def patch(self, drive_id):
