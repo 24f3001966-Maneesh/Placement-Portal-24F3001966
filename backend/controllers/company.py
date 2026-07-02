@@ -51,7 +51,7 @@ class CompanyDriveResource(Resource):
             
         company = Company.query.filter_by(user_id=claims.get('user_id')).first_or_404()
         
-        if not company.is_active or company.approval_status != 'approved':
+        if not company.is_active or company.approval_status != 'Approved':
             return {"message": "Company is not approved or inactive"}, 403
 
         data = request.get_json()

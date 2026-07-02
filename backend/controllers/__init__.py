@@ -1,5 +1,5 @@
 from controllers.Authorization import RegisterResource, LoginResource
-from controllers.Admin import AdminDashboardResource, AdminCompanyManagementResource, AdminDriveManagementResource, AdminDriveApplicationsResource
+from controllers.Admin import AdminDashboardResource, AdminCompanyManagementResource, AdminDriveManagementResource, AdminDriveApplicationsResource, AdminStudentManagementResource
 from controllers.company import CompanyDashboardResource, CompanyDriveResource, CompanyApplicationManagementResource,CompanyProfileResource,CompanyDriveItemResource
 from controllers.student import StudentDashboardResource,StudentProfileResource,StudentDriveItemResource,StudentApplyResource,StudentApplicationHistoryResource
 
@@ -13,6 +13,7 @@ def register_api(api):
     api.add_resource(AdminCompanyManagementResource, '/api/admin/companies', '/api/admin/companies/<int:company_id>')
     api.add_resource(AdminDriveManagementResource, '/api/admin/drives', '/api/admin/drives/<int:drive_id>')
     api.add_resource(AdminDriveApplicationsResource, '/api/admin/drives/<int:drive_id>/applications')
+    api.add_resource(AdminStudentManagementResource, '/api/admin/students', '/api/admin/students/<int:student_id>')
     
     # Company Endpoints
     api.add_resource(CompanyDashboardResource, '/api/company/dashboard')

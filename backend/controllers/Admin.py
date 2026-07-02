@@ -42,18 +42,26 @@ class AdminCompanyManagementResource(Resource):
         if claims.get('role') != 'Admin': 
             return {"message": "Unauthorized"}, 403
         
+        # Find the company
         company = Company.query.get_or_404(company_id)
+        
+        # Get the action from the Vue JSON payload
         data = request.get_json()
         action = data.get('action')
 
         if action == 'approve':
-            company.approval_status = 'approved'
+            company.approval_status = 'Approved'
+            company.is_active = True
         elif action == 'reject':
-            user = User.query.get(company.user_id)
-            db.session.delete(company)
-            if user: db.session.delete(user)
+            company.approval_status = 'Rejected'
+            company.is_active = False
+            # Optional: You could also delete the company/user here if you prefer
+            # db.session.delete(company) 
         elif action == 'toggle_active':
+            # Flip the boolean (True becomes False, False becomes True)
             company.is_active = not company.is_active
+        else:
+            return {"message": "Invalid action parameter"}, 400
             
         db.session.commit()
         return {"message": f"Company action '{action}' executed successfully"}, 200
@@ -122,3 +130,36 @@ class AdminDriveApplicationsResource(Resource):
             "drive": drive_info,
             "applications": app_data
         }, 200    
+    
+class AdminStudentManagementResource(Resource):
+    
+    # 1. FETCH ALL STUDENTS
+    @jwt_required()
+    def get(self):
+        claims = get_jwt()
+        if claims.get('role') != 'Admin': 
+            return {"message": "Unauthorized access. Admins only."}, 403
+            
+        students = Student.query.all()
+        return [student.to_dict() for student in students], 200
+
+    # 2. TOGGLE BLACKLIST STATUS
+    @jwt_required()
+    def patch(self, student_id):
+        claims = get_jwt()
+        if claims.get('role') != 'Admin': 
+            return {"message": "Unauthorized access. Admins only."}, 403
+            
+        student = Student.query.get_or_404(student_id)
+        data = request.get_json()
+        action = data.get('action')
+
+        if action == 'toggle_active':
+            # Flip the boolean: True becomes False (Blacklisted), False becomes True (Active)
+            student.is_active = not student.is_active
+            db.session.commit()
+            
+            status_text = "activated" if student.is_active else "blacklisted"
+            return {"message": f"Student successfully {status_text}."}, 200
+        else:
+            return {"message": "Invalid action parameter."}, 400
