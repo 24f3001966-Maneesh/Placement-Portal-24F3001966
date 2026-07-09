@@ -1,16 +1,39 @@
 from flask import request
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt
-from extensions import db
+from extensions import db, cache
 from models import User, Student, Company, Placement_drive, Application, Placement
+import time
 
 class AdminDashboardResource(Resource):
+    
     @jwt_required()
     def get(self):
         claims = get_jwt()
         if claims.get('role') != 'Admin': 
             return {"message": "Unauthorized"}, 403
         
+        return {
+            "total_students": Student.query.count(),
+            "active_students": Student.query.filter_by(is_active=True).count(),
+            "total_companies": Company.query.count(),
+            "pending_companies": Company.query.filter_by(approval_status='pending').count(),
+            "total_drives": Placement_drive.query.count(),
+            "pending_drives": Placement_drive.query.filter_by(status='pending').count(),
+            "total_applications": Application.query.count(),
+            "total_placements": Placement.query.count()
+        }, 200
+
+class AdminSummaryResource(Resource):
+    @cache.cached(timeout=30)
+    @jwt_required()
+    def get(self):
+        claims = get_jwt()
+        if claims.get('role') != 'Admin': 
+            return {"message": "Unauthorized"}, 403
+        
+        time.sleep(10)
+
         return {
             "total_students": Student.query.count(),
             "active_students": Student.query.filter_by(is_active=True).count(),
@@ -163,3 +186,6 @@ class AdminStudentManagementResource(Resource):
             return {"message": f"Student successfully {status_text}."}, 200
         else:
             return {"message": "Invalid action parameter."}, 400
+
+
+

@@ -37,7 +37,7 @@
                   <label class="form-label fw-bold">Min CGPA</label>
                   <input type="number" step="0.1" min="0" max="10" v-model="formData.min_cgpa" class="form-control" placeholder="e.g., 7.5" required>
                 </div>
-                <!-- NEW: Application Deadline Field -->
+                
                 <div class="col-md-4">
                   <label class="form-label fw-bold">Deadline</label>
                   <input type="date" v-model="formData.application_deadline" class="form-control" required>
@@ -51,7 +51,7 @@
 
               <div class="d-grid mt-2 border-top pt-4">
                 <button type="submit" class="btn btn-success" :disabled="isLoading">
-                  {{ isLoading ? 'Publishing Drive...' : 'Publish Placement Drive' }}
+                  Publish Placement Drive
                 </button>
               </div>
             </form>
@@ -76,7 +76,7 @@ export default {
         location: '',
         min_cgpa: '',
         description: '',
-        application_deadline: '' // <-- Added deadline here
+        application_deadline: '' 
       },
       isLoading: false,
       errorMessage: ''

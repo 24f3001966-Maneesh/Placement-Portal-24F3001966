@@ -90,7 +90,7 @@
               <div class="d-flex justify-content-between mt-4 border-top pt-3">
                 <button type="button" class="btn btn-outline-secondary" @click="prevStep">&laquo; Back</button>
                 <button type="submit" class="btn btn-success px-4" :disabled="isLoading">
-                  {{ isLoading ? 'Registering...' : 'Complete Registration' }}
+                  Register
                 </button>
               </div>
             </form>
@@ -133,7 +133,7 @@
               <div class="d-flex justify-content-between mt-4 border-top pt-3">
                 <button type="button" class="btn btn-outline-secondary" @click="prevStep">&laquo; Back</button>
                 <button type="submit" class="btn btn-success px-4" :disabled="isLoading">
-                  {{ isLoading ? 'Registering...' : 'Complete Registration' }}
+                  Register
                 </button>
               </div>
             </form>
@@ -146,20 +146,20 @@
         </div>
       </div>
     </div>
-  </template>
+</template>
   
-  <script>
+<script>
   import axios from 'axios';
   
   export default {
     name: 'SignupView',
     data() {
       return {
-        step: 1, // Controls which form fragment is shown
+        step: 1, 
         isLoading: false,
         errorMessage: '',
         successMessage: '',
-        // Centralized payload containing all possible fields
+        
         formData: {
           username: '',
           password: '',
@@ -185,7 +185,6 @@
     },
     methods: {
       nextStep() {
-        // HTML5 validation already handled required fields for Step 1
         this.errorMessage = '';
         this.step = 2;
       },
@@ -198,28 +197,26 @@
         this.errorMessage = '';
         
         try {
-          // Send the unified payload. Your backend RegisterResource 
-          // will safely extract only the fields it needs based on the role.
           await axios.post('http://127.0.0.1:5000/api/auth/register', this.formData);
           
           this.successMessage = "Account created successfully! Redirecting to login...";
           
           setTimeout(() => {
             this.$router.push('/login');
-          }, 2000);
-  
-        } catch (error) {
+          }, 2000);}
+
+        catch (error) {
           if (error.response && error.response.status === 409) {
              this.errorMessage = error.response.data.message || "Conflict: Username or Unique ID already exists.";
           } else if (error.response && error.response.data) {
              this.errorMessage = error.response.data.message;
           } else {
              this.errorMessage = "An unexpected error occurred connecting to the server.";
-          }
-        } finally {
-          this.isLoading = false;
-        }
+          }}
+
+        finally {
+          this.isLoading = false;}
       }
     }
   };
-  </script>
+</script>

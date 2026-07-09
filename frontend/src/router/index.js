@@ -71,25 +71,28 @@ const router = createRouter({
 })
 
 // Global Navigation Guard for RBAC
-router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('access_token');
-  const userRole = localStorage.getItem('user_role');
+// router.beforeEach((to, from, next) => {
+//   const token = localStorage.getItem('access_token');
+//   const userRole = localStorage.getItem('user_role');
 
-  if (to.meta.requiresAuth) {
-    if (!token) {
-      next({ name: 'Login' });
-    } else if (to.meta.role && to.meta.role !== userRole) {
-      next({ name: 'Home' });
-    } else {
-      next();
-    }
-  } else {
-    if (token && (to.name === 'Login' || to.name === 'Signup')) {
-      next({ name: 'Home' });
-    } else {
-      next();
-    }
-  }
-})
+//   console.log('entering to from')
+
+//   if (to.meta.requiresAuth) {
+//     console.log('entered auth required route')
+//     if (!token) {
+//       next({ name: 'Login' });
+//     } else if (to.meta.role && to.meta.role !== userRole) {
+//       next({ name: 'Login' });
+//     } else {
+//       next();
+//     }
+//   } else {
+//     if (token && (to.name === 'Login' || to.name === 'Signup')) {
+//       next({ name: 'Home' });
+//     } else {
+//       next();
+//     }
+//   }
+// })
 
 export default router

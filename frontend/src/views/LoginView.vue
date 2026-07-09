@@ -22,9 +22,7 @@
               </div>
   
               <div class="d-grid mt-4">
-                <button type="submit" class="btn btn-success" :disabled="isLoading">
-                  {{ isLoading ? 'Logging in...' : 'Login' }}
-                </button>    
+                <button type="submit" class="btn btn-success" :disabled="isLoading">Login</button>    
               </div>
             </form>
   
@@ -36,9 +34,9 @@
         </div>
       </div>
     </div>
-  </template>
+</template>
   
-  <script>
+<script>
   import axios from 'axios';
   
   export default {
@@ -59,29 +57,26 @@
         this.errorMessage = '';
         
         try {
-          // Using the exact Axios syntax requested
           const response = await axios.post('http://127.0.0.1:5000/api/auth/login', this.formData);
           
-          // Store backend claims
           localStorage.setItem('access_token', response.data.access_token);
           localStorage.setItem('user_role', response.data.role);
           localStorage.setItem('username', response.data.username);
   
-          // Programmatic routing based on role
           if (response.data.role === 'Admin') this.$router.push('/admin/dashboard');
           else if (response.data.role === 'Company') this.$router.push('/company/dashboard');
-          else if (response.data.role === 'Student') this.$router.push('/student/dashboard');
-  
-        } catch (error) {
+          else if (response.data.role === 'Student') this.$router.push('/student/dashboard');}
+          
+        catch (error) {
           if (error.response && error.response.data) {
             this.errorMessage = error.response.data.message;
-          } else {
-            this.errorMessage = "Server connection failed. Please check your backend.";
-          }
-        } finally {
+          } 
+          else {
+            this.errorMessage = "Server connection failed. Please check your backend.";}}
+        finally {
           this.isLoading = false;
         }
       }
     }
   };
-  </script>
+</script>

@@ -47,7 +47,7 @@
   
               <div class="d-grid gap-2">
                 <button type="submit" class="btn btn-primary shadow-sm" :disabled="isSaving">
-                  {{ isSaving ? 'Saving...' : 'Save Changes' }}
+                  Save Changes
                 </button>
                 <router-link to="/company/dashboard" class="btn btn-outline-secondary">Cancel</router-link>
               </div>
@@ -92,10 +92,10 @@
         this.errorMsg = '';
         try {
           const token = localStorage.getItem('access_token');
-          await axios.put('http://127.0.0.1:5000/api/company/profile', this.formData, {
+          const res = await axios.put('http://127.0.0.1:5000/api/company/profile', this.formData, {
             headers: { Authorization: `Bearer ${token}` }
           });
-          this.successMsg = "Profile updated successfully!";
+          this.successMsg = res.data.message;
         } catch (err) {
           this.errorMsg = "Failed to update profile. " + (err.response?.data?.message || "");
         } finally {

@@ -49,7 +49,7 @@
   
               <div class="d-grid gap-2 pt-2 border-top">
                 <button type="submit" class="btn btn-primary shadow-sm" :disabled="isSaving">
-                  {{ isSaving ? 'Saving...' : 'Save Changes' }}
+                  Save Changes
                 </button>
                 <router-link to="/student/dashboard" class="btn btn-outline-secondary">Cancel</router-link>
               </div>

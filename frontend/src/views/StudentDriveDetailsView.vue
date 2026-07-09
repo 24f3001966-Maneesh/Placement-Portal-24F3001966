@@ -31,7 +31,7 @@
               </div>
               <div class="col-3 border-end">
                 <div class="small text-muted text-uppercase mt-1">Min CGPA</div>
-                <div class="fw-bold fs-5" :class="isEligible ? 'text-dark' : 'text-danger'">
+                <div class="fw-bold fs-5" v-if="isEligible" >
                   {{ drive.eligibility_criteria }}
                 </div>
               </div>
@@ -58,7 +58,7 @@
                 You have already applied for this position. Check your Application History for status updates.
               </div>
               <button v-else @click="applyForDrive" class="btn btn-primary btn-lg px-5 shadow-sm fw-bold" :disabled="isApplying">
-                {{ isApplying ? 'Submitting...' : 'Apply for this Position' }}
+                Apply
               </button>
             </div>
           </div>
@@ -106,7 +106,7 @@ export default {
         this.drive = res.data.drive;
         this.studentCgpa = res.data.student_cgpa;
         this.studentIsActive = res.data.student_is_active;
-      } catch (e) {
+      } catch (error) {
         this.errorMsg = "Failed to load drive details.";
       } finally {
         this.isLoading = false;
@@ -122,14 +122,16 @@ export default {
           { headers: { Authorization: `Bearer ${token}` } }
         );
         this.successMsg = "Application submitted successfully!";
-        this.drive.has_applied = true; // Update UI immediately
-      } catch (e) {
-        this.errorMsg = e.response?.data?.message || "Failed to apply.";
+        this.drive.has_applied = true; 
+      } catch (error) {
+        this.errorMsg = error.response.data.message || "Failed to apply.";
       } finally {
         this.isApplying = false;
       }
     }
   },
-  mounted() { this.fetchDrive(); }
+  mounted() { 
+    this.fetchDrive();
+   }
 };
 </script>

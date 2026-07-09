@@ -106,7 +106,7 @@ export default {
       this.isLoading = true;
       try {
         const access_token = localStorage.getItem('access_token');
-        const response = await axios.get('http://127.0.0.1:5000/api/admin/dashboard', {
+        const response = await axios.get('http://127.0.0.1:5000/api/admin/summary', {
           headers: { Authorization: 'Bearer ' + access_token }
         });
         this.stats = response.data;

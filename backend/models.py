@@ -63,8 +63,8 @@ class Student(db.Model):
     contact_info = db.Column(db.String(20), unique=True, nullable=False) 
     student_email = db.Column(db.String(150), unique=True, nullable=False) 
     cgpa = db.Column(db.Float, default=0.0) 
-    skills = db.Column(db.String(255)) # Added per requirements
-    experience = db.Column(db.Text) # Added per requirements
+    skills = db.Column(db.String(255)) 
+    experience = db.Column(db.Text) 
     resume_path = db.Column(db.String(255)) 
     is_active = db.Column(db.Boolean, default=True) 
     applications = db.relationship('Application', backref='student', lazy=True, cascade="all, delete-orphan")

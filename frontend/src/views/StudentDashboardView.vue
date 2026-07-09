@@ -3,7 +3,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <h2 class="fw-bold text-dark">Student Dashboard</h2>
-        <p v-if="studentData" class="text-muted mb-0">Welcome back, <strong>{{ studentData?.student_name }}</strong></p>
+        <p v-if="studentData" class="text-muted mb-0">Welcome back, <strong>{{ studentData.student_name}}</strong></p>
       </div>
       <div class="d-flex gap-2">
         <router-link to="/student/history" class="btn btn-outline-secondary shadow-sm">Applications History</router-link>

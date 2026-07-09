@@ -20,7 +20,7 @@
           <tbody>
             <tr v-for="app in applicants" :key="app.id">
               <td>
-                <span class="fw-bold text-primary">{{ app.student_name || 'Student' }}</span><br>
+                <span class="fw-bold text-primary">{{ app.student_name }}</span><br>
                 <small class="text-muted">App ID: {{ app.id }}</small>
               </td>
               <td>{{ app.department }}<br><small>{{ app.student_id_number }}</small></td>
@@ -31,7 +31,7 @@
                 </span>
               </td>
               <td>
-                <div class="d-flex gap-2" v-if="app.status !== 'selected'">
+                <div class="d-flex gap-2">
                   <select v-model="app.tempStatus" class="form-select form-select-sm">
                     <option value="shortlisted">Shortlist</option>
                     <option value="selected">Select</option>
@@ -69,7 +69,6 @@ export default {
     async updateStatus(app) {
       const token = localStorage.getItem('access_token');
       const driveId = this.$route.params.id;
-      // Fixed the URL to match the backend /applications PATCH endpoint
       await axios.patch(`http://127.0.0.1:5000/api/company/drives/${driveId}/applications`, 
         { application_id: app.id, status: app.tempStatus }, 
         { headers: { Authorization: `Bearer ${token}` } }
@@ -77,7 +76,9 @@ export default {
       this.fetchApplicants();
     }
   },
-  mounted() { this.fetchApplicants(); }
+  mounted() {
+     this.fetchApplicants();
+     }
 };
 </script>
 

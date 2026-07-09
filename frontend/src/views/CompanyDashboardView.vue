@@ -25,10 +25,8 @@
       <div class="card shadow-sm border-0 mb-5">
         <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
           <h5 class="mb-0 fw-bold text-success">Active Drives</h5>
-          <router-link v-if="companyData && companyData.is_active && companyData.approval_status === 'Approved'" 
-                       to="/company/create-drive" 
-                       class="btn btn-success btn-sm shadow-sm">
-            + Create New Drive
+          <router-link v-if="companyData && companyData.is_active && companyData.approval_status === 'Approved'" to="/company/create-drive" class="btn btn-success btn-sm shadow-sm">
+            Create New Drive
           </router-link>
           <span v-else class="badge bg-danger-subtle text-danger border border-danger px-2 py-1 small">
             Creation Disabled

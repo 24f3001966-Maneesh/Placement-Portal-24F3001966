@@ -5,6 +5,7 @@ from extensions import db
 from models import Company, Placement_drive, Application, Placement ,Student
 from datetime import datetime
 
+
 class CompanyDashboardResource(Resource):
     @jwt_required()
     def get(self):
@@ -14,16 +15,18 @@ class CompanyDashboardResource(Resource):
         
         company = Company.query.filter_by(user_id=claims.get('user_id')).first_or_404()
         
-        # We don't want to block the dashboard load if pending, just limit their actions
-        # We let the frontend handle the visual lockdown based on approval_status
         drives = Placement_drive.query.filter_by(company_id=company.id).all()
+        drives_data = [d.to_dict() for d in drives]
+        active_drives = [d for d in drives_data if d['status'] != 'closed']
+        closed_drives = [d for d in drives_data if d['status'] == 'closed']
+
         return {
             "company": company.to_dict(),
-            "active_drives": [d.to_dict() for d in drives if d.status != 'closed'],
-            "closed_drives": [d.to_dict() for d in drives if d.status == 'closed']
+            "active_drives": active_drives,
+            "closed_drives": closed_drives
         }, 200
 
-# NEW: Profile Management
+
 class CompanyProfileResource(Resource):
     @jwt_required()
     def put(self):
@@ -42,6 +45,7 @@ class CompanyProfileResource(Resource):
         db.session.commit()
         return {"message": "Profile updated successfully"}, 200
 
+
 class CompanyDriveResource(Resource):
     @jwt_required()
     def post(self):
@@ -56,7 +60,6 @@ class CompanyDriveResource(Resource):
 
         data = request.get_json()
         
-        # Handle deadline safely (if frontend doesn't send it, default to None or future)
         deadline_str = data.get('application_deadline')
         deadline_date = datetime.strptime(deadline_str, '%Y-%m-%d').date() if deadline_str else None
 
@@ -64,10 +67,10 @@ class CompanyDriveResource(Resource):
             company_id=company.id,
             drive_name=data.get('drive_name'),
             job_title=data.get('job_title'),
-            job_description=data.get('description'), # Mapped from frontend 'description'
+            job_description=data.get('description'), 
             skills_required=data.get('skills_required', ''),
-            eligibility_criteria=str(data.get('min_cgpa', '')), # Mapped from frontend 'min_cgpa'
-            salary=float(data.get('salary', 0)), # Ensured float conversion
+            eligibility_criteria=str(data.get('min_cgpa', '')), 
+            salary=float(data.get('salary', 0)), 
             location=data.get('location', ''),
             application_deadline=deadline_date,
             status='pending' 
@@ -76,7 +79,7 @@ class CompanyDriveResource(Resource):
         db.session.commit()
         return {"message": "Drive created and pending admin approval"}, 201
 
-# NEW: Single Drive Management (Get, Edit, Status Toggle)
+
 class CompanyDriveItemResource(Resource):
     @jwt_required()
     def get(self, drive_id):
@@ -88,11 +91,11 @@ class CompanyDriveItemResource(Resource):
         
         if drive.company_id != company.id: return {"message": "Unauthorized"}, 403
 
-        # Return dict mapping backend fields to frontend expectations
         drive_dict = drive.to_dict()
         drive_dict['description'] = drive.job_description
         drive_dict['min_cgpa'] = drive.eligibility_criteria
-        return drive_dict, 200
+        
+        return { "drive":drive_dict }, 200
 
     @jwt_required()
     def put(self, drive_id):
@@ -104,12 +107,18 @@ class CompanyDriveItemResource(Resource):
         if drive.company_id != company.id: return {"message": "Unauthorized"}, 403
         
         data = request.get_json()
+
+        deadline_str = data.get('application_deadline')
+        deadline_date = datetime.strptime(deadline_str, '%Y-%m-%d').date() 
+
+        data = request.get_json()
         drive.drive_name = data.get('drive_name', drive.drive_name)
         drive.job_title = data.get('job_title', drive.job_title)
         drive.job_description = data.get('description', drive.job_description)
         drive.salary = float(data.get('salary', drive.salary))
         drive.location = data.get('location', drive.location)
         drive.eligibility_criteria = str(data.get('min_cgpa', drive.eligibility_criteria))
+        drive.application_deadline = deadline_date 
         
         db.session.commit()
         return {"message": "Drive updated successfully"}, 200
@@ -125,9 +134,8 @@ class CompanyDriveItemResource(Resource):
         
         data = request.get_json()
         
-        # Used for reopening/closing drives from the dashboard
-        if 'status' in data:
-            drive.status = data['status']
+        new_status = data.get('status')
+        drive.status = new_status
             
         db.session.commit()
         return {"message": "Drive status updated"}, 200
@@ -149,16 +157,14 @@ class CompanyApplicationManagementResource(Resource):
         
         applications = Application.query.filter_by(drive_id=drive.id).all()
         
-        # --- NEW LOGIC: Merge Student Data into the Application Data ---
         results = []
         for app in applications:
             app_dict = app.to_dict()
             
-            # Fetch the actual student record using the foreign key
             student = Student.query.get(app.student_id)
             
             if student:
-                # Inject the student's details directly into the dictionary so Vue can read them
+                
                 app_dict['student_name'] = student.student_name
                 app_dict['department'] = student.department
                 app_dict['student_id_number'] = student.student_id_number
@@ -190,9 +196,7 @@ class CompanyApplicationManagementResource(Resource):
                     student_id=application.student_id,
                     company_id=drive.company_id,
                     position=drive.job_title,
-                    salary=drive.salary,
-                    joining_date=datetime.now().date()
-                )
+                    salary=drive.salary,)
                 db.session.add(placement)
 
         db.session.commit()
