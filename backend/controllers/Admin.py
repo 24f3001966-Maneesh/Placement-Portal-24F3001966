@@ -42,7 +42,7 @@ class AdminSummaryResource(Resource):
             "total_drives": Placement_drive.query.count(),
             "pending_drives": Placement_drive.query.filter_by(status='pending').count(),
             "total_applications": Application.query.count(),
-            "total_placements": Placement.query.count()
+            "total_placements": Placement.query.count(),
         }, 200
 
 class AdminCompanyManagementResource(Resource):
@@ -65,10 +65,10 @@ class AdminCompanyManagementResource(Resource):
         if claims.get('role') != 'Admin': 
             return {"message": "Unauthorized"}, 403
         
-        # Find the company
-        company = Company.query.get_or_404(company_id)
         
-        # Get the action from the Vue JSON payload
+        company = Company.query.get_or_404(company_id)
+        user_company = User.query.filter_by(id=company.user_id).first()
+        
         data = request.get_json()
         action = data.get('action')
 
@@ -78,16 +78,15 @@ class AdminCompanyManagementResource(Resource):
         elif action == 'reject':
             company.approval_status = 'Rejected'
             company.is_active = False
-            # Optional: You could also delete the company/user here if you prefer
-            # db.session.delete(company) 
+            db.session.delete(company) 
+            db.session.delete(user_company)
         elif action == 'toggle_active':
-            # Flip the boolean (True becomes False, False becomes True)
             company.is_active = not company.is_active
         else:
             return {"message": "Invalid action parameter"}, 400
             
         db.session.commit()
-        return {"message": f"Company action '{action}' executed successfully"}, 200
+        return {"message": f"Company action  executed successfully"}, 200
 
 class AdminDriveManagementResource(Resource):
     @jwt_required()
@@ -100,7 +99,6 @@ class AdminDriveManagementResource(Resource):
         result = []
         for d in drives:
             drive_data = d.to_dict()
-            # Manually inject the company name into the dictionary
             drive_data['company_name'] = d.company.company_name  
             result.append(drive_data)
             
@@ -132,7 +130,7 @@ class AdminDriveApplicationsResource(Resource):
         drive = Placement_drive.query.get_or_404(drive_id)
         applications = Application.query.filter_by(drive_id=drive_id).all()
         
-        # Serialize applications and explicitly attach student details
+        
         app_data = []
         for app in applications:
             app_dict = app.to_dict()
@@ -145,9 +143,9 @@ class AdminDriveApplicationsResource(Resource):
                 app_dict['cgpa'] = student.cgpa
             app_data.append(app_dict)
             
-        # Serialize drive and attach company name
+        
         drive_info = drive.to_dict()
-        drive_info['company_name'] = drive.company.company_name if drive.company else "Unknown"
+        drive_info['company_name'] = drive.company.company_name 
 
         return {
             "drive": drive_info,
@@ -156,7 +154,6 @@ class AdminDriveApplicationsResource(Resource):
     
 class AdminStudentManagementResource(Resource):
     
-    # 1. FETCH ALL STUDENTS
     @jwt_required()
     def get(self):
         claims = get_jwt()
@@ -166,7 +163,7 @@ class AdminStudentManagementResource(Resource):
         students = Student.query.all()
         return [student.to_dict() for student in students], 200
 
-    # 2. TOGGLE BLACKLIST STATUS
+    
     @jwt_required()
     def patch(self, student_id):
         claims = get_jwt()
@@ -178,7 +175,7 @@ class AdminStudentManagementResource(Resource):
         action = data.get('action')
 
         if action == 'toggle_active':
-            # Flip the boolean: True becomes False (Blacklisted), False becomes True (Active)
+            
             student.is_active = not student.is_active
             db.session.commit()
             

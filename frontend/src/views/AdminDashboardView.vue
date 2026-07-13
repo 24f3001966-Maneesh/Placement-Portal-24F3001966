@@ -17,7 +17,7 @@
         <div class="card shadow-sm mb-3 border-start border-dark border-4">
           <div class="card-body">
             <h6 class="card-subtitle mb-2 text-muted">Total Companies</h6>
-            <h2 class="card-title mb-1 fw-bold text-dark">{{ stats.total_companies || 0 }}</h2>
+            <h2 class="card-title mb-1 fw-bold text-dark">{{ stats.total_companies }}</h2>
             <small v-if="stats.pending_companies > 0" class="text-danger fw-bold">{{ stats.pending_companies }} Pending Approval</small>
             <small v-else class="text-success fw-bold">All Approved</small>
           </div>
@@ -26,15 +26,15 @@
         <div class="card shadow-sm mb-3 border-start border-primary border-4">
           <div class="card-body">
             <h6 class="card-subtitle mb-2 text-muted">Total Students</h6>
-            <h2 class="card-title mb-1 fw-bold text-dark">{{ stats.total_students || 0 }}</h2>
-            <small class="text-primary fw-bold">{{ stats.active_students || 0 }} Active</small>
+            <h2 class="card-title mb-1 fw-bold text-dark">{{ stats.total_students }}</h2>
+            <small class="text-primary fw-bold">{{ stats.active_students  }} Active</small>
           </div>
         </div>
 
         <div class="card shadow-sm mb-3 border-start border-info border-4">
           <div class="card-body">
             <h6 class="card-subtitle mb-2 text-muted">Total Drives</h6>
-            <h2 class="card-title mb-1 fw-bold text-dark">{{ stats.total_drives || 0 }}</h2>
+            <h2 class="card-title mb-1 fw-bold text-dark">{{ stats.total_drives }}</h2>
             <small v-if="stats.pending_drives > 0" class="text-warning text-dark fw-bold">{{ stats.pending_drives }} Pending Approval</small>
             <small v-else class="text-info text-dark fw-bold">Active & Closed</small>
           </div>
@@ -43,8 +43,8 @@
         <div class="card shadow-sm mb-3 border-start border-success border-4">
           <div class="card-body">
             <h6 class="card-subtitle mb-2 text-muted">Total Placements</h6>
-            <h2 class="card-title mb-1 fw-bold text-dark">{{ stats.total_placements || 0 }}</h2>
-            <small class="text-success fw-bold">From {{ stats.total_applications || 0 }} Applications</small>
+            <h2 class="card-title mb-1 fw-bold text-dark">{{ stats.total_placements }}</h2>
+            <small class="text-success fw-bold">From {{ stats.total_applications  }} Applications</small>
           </div>
         </div>
       </div>
@@ -92,7 +92,7 @@
                 <p class="card-text text-muted small">Review accounts and handle blacklisting.</p>
                 <div class="mb-3">
                   <span class="badge rounded-pill bg-info text-dark">
-                    {{ stats.active_students !== undefined ? stats.active_students : 0 }} Active Students
+                    {{  stats.active_students  }} Active Students
                   </span>
                 </div>
                 <router-link to="/admin/students" class="btn btn-info text-white w-75 shadow-sm">Manage Students</router-link>

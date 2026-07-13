@@ -17,21 +17,21 @@
         <div class="col-md-4">
           <div class="card border-0 shadow-sm bg-success text-white p-4 h-100">
             <h6 class="text-uppercase small opacity-75">Students Placed</h6>
-            <h1 class="display-5 fw-bold mb-0">{{ stats.total_placements !== undefined ? stats.total_placements : 0 }}</h1>
+            <h1 class="display-5 fw-bold mb-0">{{ stats.total_placements }}</h1>
             <p class="mb-0 small">Total confirmed offers</p>
           </div>
         </div>
         <div class="col-md-4">
           <div class="card border-0 shadow-sm bg-primary text-white p-4 h-100">
             <h6 class="text-uppercase small opacity-75">Total Applications</h6>
-            <h1 class="display-5 fw-bold mb-0">{{ stats.total_applications !== undefined ? stats.total_applications : 0 }}</h1>
+            <h1 class="display-5 fw-bold mb-0">{{ stats.total_applications }}</h1>
             <p class="mb-0 small">Processed through the portal</p>
           </div>
         </div>
         <div class="col-md-4">
           <div class="card border-0 shadow-sm bg-dark text-white p-4 h-100">
             <h6 class="text-uppercase small opacity-75">Total Drives</h6>
-            <h1 class="display-5 fw-bold mb-0">{{ stats.total_drives !== undefined ? stats.total_drives : 0 }}</h1>
+            <h1 class="display-5 fw-bold mb-0">{{ stats.total_drives }}</h1>
             <p class="mb-0 small">Hosted by registered companies</p>
           </div>
         </div>
@@ -49,15 +49,15 @@
             <div class="card-body">
               <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
                 <span>Total Registered</span>
-                <span class="text-primary fw-bold">{{ stats.total_companies !== undefined ? stats.total_companies : 0 }}</span>
+                <span class="text-primary fw-bold">{{ stats.total_companies  }}</span>
               </div>
               <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
                 <span>Approved Companies</span>
-                <span class="text-success fw-bold">{{ (stats.total_companies || 0) - (stats.pending_companies || 0) }}</span>
+                <span class="text-success fw-bold">{{ (stats.total_companies ) - (stats.pending_companies ) }}</span>
               </div>
               <div class="d-flex justify-content-between">
                 <span>Pending Approvals</span>
-                <span class="text-warning fw-bold">{{ stats.pending_companies !== undefined ? stats.pending_companies : 0 }}</span>
+                <span class="text-warning fw-bold">{{ stats.pending_companies }}</span>
               </div>
             </div>
           </div>
@@ -71,15 +71,15 @@
             <div class="card-body">
               <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
                 <span>Total Drives Conducted</span>
-                <span class="fw-bold">{{ stats.total_drives !== undefined ? stats.total_drives : 0 }}</span>
+                <span class="fw-bold">{{ stats.total_drives }}</span>
               </div>
               <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
                 <span>Total Student Applications</span>
-                <span class="text-primary fw-bold">{{ stats.total_applications !== undefined ? stats.total_applications : 0 }}</span>
+                <span class="text-primary fw-bold">{{ stats.total_applications }}</span>
               </div>
               <div class="d-flex justify-content-between">
                 <span>Successful Selections</span>
-                <span class="text-success fw-bold">{{ stats.total_placements !== undefined ? stats.total_placements : 0 }}</span>
+                <span class="text-success fw-bold">{{ stats.total_placements }}</span>
               </div>
             </div>
           </div>
@@ -102,7 +102,7 @@ export default {
     };
   },
   methods: {
-    async fetchDashboardData() {
+    async fetchSummaryData() {
       this.isLoading = true;
       try {
         const access_token = localStorage.getItem('access_token');
@@ -118,7 +118,7 @@ export default {
     }
   },
   mounted() {
-    this.fetchDashboardData();
+    this.fetchSummaryData();
   }
 };
 </script>

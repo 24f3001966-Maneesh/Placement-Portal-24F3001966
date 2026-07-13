@@ -51,7 +51,7 @@
           <tbody>
             <tr v-for="stu in filteredStudents" :key="stu.id">
               <td class="ps-4">
-                <div class="fw-bold text-dark">{{ stu.student_name || 'N/A' }}</div>
+                <div class="fw-bold text-dark">{{ stu.student_name  }}</div>
                 <small class="text-muted">{{ stu.student_email }}</small>
               </td>
               
@@ -60,7 +60,7 @@
               </td>
               
               <td class="text-muted">
-                {{ stu.department || 'Not Specified' }}
+                {{ stu.department  }}
               </td>
               
               <td class="text-center">
@@ -128,43 +128,31 @@ export default {
           headers: { Authorization: `Bearer ${token}` }
         });
         
-        this.students = response.data.students || response.data || [];
+        this.students = response.data;
       } catch (error) {
-        this.errorMessage = "Failed to load student data from the server.";
-        console.error("Fetch Students Error:", error);
+        this.errorMessage = response.data.message;
       } finally {
         this.isLoading = false;
       }
     },
     
     async toggleStatus(student) {
-      // Clear previous messages
       this.errorMessage = '';
       this.successMessage = '';
 
       try {
         const token = localStorage.getItem('access_token');
         
-        // Instant API call without the browser confirm popup
-        await axios.patch(`http://127.0.0.1:5000/api/admin/students/${student.id}`, 
+        const res =await axios.patch(`http://127.0.0.1:5000/api/admin/students/${student.id}`, 
           { action: 'toggle_active' }, 
           { headers: { Authorization: `Bearer ${token}` } }
         );
         
-        // Update UI instantly
         student.is_active = !student.is_active;
+        this.successMessage = res.data.message;
         
-        // Show the green Bootstrap alert (matches Company Management behavior)
-        const statusText = student.is_active ? 're-activated' : 'blacklisted';
-        this.successMessage = `Student successfully ${statusText}.`;
-        
-        // Optional UX improvement: Auto-hide the success banner after 3 seconds
-        setTimeout(() => {
-            this.successMessage = '';
-        }, 3000);
-
       } catch (error) {
-        this.errorMessage = "Failed to update the student's status.";
+        this.errorMessage = res.data.message;
         console.error("Toggle Status Error:", error);
       }
     }

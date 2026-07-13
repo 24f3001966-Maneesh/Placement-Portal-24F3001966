@@ -1,13 +1,13 @@
 <template>
   <div class="container mt-4 mb-5">
     
-    <!-- Header -->
+
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h2 class="fw-bold text-dark">Company Management</h2>
       <router-link to="/admin/dashboard" class="btn btn-outline-dark shadow-sm">Back to Dashboard</router-link>
     </div>
 
-    <!-- Alert Messages -->
+
     <div v-if="errorMessage" class="alert alert-danger alert-dismissible fade show shadow-sm">
       {{ errorMessage }}
       <button type="button" class="btn-close" @click="errorMessage = ''"></button>
@@ -18,7 +18,6 @@
       <button type="button" class="btn-close" @click="successMessage = ''"></button>
     </div>
 
-    <!-- Search Bar Section -->
     <div class="card shadow-sm border-0 mb-4 bg-white">
       <div class="card-body p-3 d-flex gap-3">
         <input 
@@ -30,8 +29,7 @@
         <button class="btn btn-primary px-4 fw-bold shadow-sm">Search</button>
       </div>
     </div>
-  
-    <!-- Company Data Table -->
+
     <div class="card shadow-sm border-0">
       
       <div v-if="isLoading" class="text-center py-5">
@@ -61,15 +59,15 @@
                 <div class="text-muted small">{{ company.hr_contact }}</div>
               </td>
               
-              <!-- Approval Status Badge -->
+
               <td class="text-center">
                 <span class="badge rounded-pill px-3 py-2" 
                       :class="company.approval_status === 'Approved' ? 'bg-success' : 'bg-warning text-dark'">
-                  {{ company.approval_status || 'Pending' }}
+                  {{ company.approval_status  }}
                 </span>
               </td>
 
-              <!-- Account Status Badge -->
+
               <td class="text-center">
                 <span class="badge rounded-pill px-3 py-2" 
                       :class="company.is_active ? 'bg-success' : 'bg-dark'">
@@ -77,10 +75,7 @@
                 </span>
               </td>
 
-              <!-- Dynamic Actions -->
               <td class="text-end pe-4">
-                
-                <!-- If Company is Pending Approval -->
                 <div v-if="company.approval_status !== 'Approved'" class="d-inline-flex gap-2">
                   <button @click="updateCompanyStatus(company.id, 'approve')" class="btn btn-sm btn-primary fw-bold shadow-sm px-3">
                     Approve
@@ -90,7 +85,6 @@
                   </button>
                 </div>
                 
-                <!-- If Company is Approved, show Active/Blacklisted toggles -->
                 <div v-else class="d-inline-flex gap-2">
                   <button v-if="company.is_active" @click="toggleActiveStatus(company.id)" class="btn btn-sm btn-danger fw-bold shadow-sm px-3">
                     Deactivate
@@ -129,7 +123,6 @@ export default {
     };
   },
   computed: {
-    // This instantly filters the table as the admin types in the search bar
     filteredCompanies() {
       if (!this.searchQuery) {
         return this.companies;
@@ -149,45 +142,44 @@ export default {
           headers: { Authorization: `Bearer ${token}` }
         });
         
-        // Map the backend data to our state
-        this.companies = response.data.companies || response.data || [];
+        this.companies = response.data;
       } catch (error) {
-        this.errorMessage = "Failed to load companies from the server.";
+        this.errorMessage = response.data.message;
         console.error(error);
       } finally {
         this.isLoading = false;
       }
     },
     
-    // Unified method for Approving or Rejecting a company
     async updateCompanyStatus(companyId, action) {
       try {
         const token = localStorage.getItem('access_token');
-        // Sends { action: 'approve' } or { action: 'reject' } to your backend
-        await axios.patch(`http://127.0.0.1:5000/api/admin/companies/${companyId}`, { action: action }, {
+        const response = await axios.patch(`http://127.0.0.1:5000/api/admin/companies/${companyId}`, { action: action }, {
           headers: { Authorization: `Bearer ${token}` }
         });
         
-        this.successMessage = `Company successfully ${action}d.`;
-        this.fetchCompanies(); // Refresh the list
+        this.successMessage = response.data.message;
+
+        this.fetchCompanies(); 
+
       } catch (error) {
-        this.errorMessage = `Failed to ${action} company.`;
+        this.errorMessage = response.data.message;
       }
     },
 
-    // Method for Deactivating / Reactivating an already approved company
+   
     async toggleActiveStatus(companyId) {
       try {
         const token = localStorage.getItem('access_token');
-        // Sends the exact same payload structure we used in the Student Management view
-        await axios.patch(`http://127.0.0.1:5000/api/admin/companies/${companyId}`, { action: 'toggle_active' }, {
+        const response =await axios.patch(`http://127.0.0.1:5000/api/admin/companies/${companyId}`, { action: 'toggle_active' }, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        
-        this.successMessage = "Company account status updated successfully.";
-        this.fetchCompanies(); // Refresh the list
+        this.successMessage = response.data.message;
+
+        this.fetchCompanies(); 
+
       } catch (error) {
-        this.errorMessage = "Failed to update company account status.";
+        this.errorMessage = response.data.message;
       }
     }
   },

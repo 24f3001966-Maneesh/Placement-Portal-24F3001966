@@ -65,26 +65,33 @@
 import axios from 'axios';
 export default {
   name: 'AdminManageDrivesView',
-  data() { return { drives: [], isLoading: true, errorMessage: '', successMessage: '' }; },
+  data() {
+     return { drives: []
+      , isLoading: true, 
+      errorMessage: '', 
+      successMessage: '' };
+     },
   methods: {
     async fetchDrives() {
       try {
         const token = localStorage.getItem('access_token');
         const res = await axios.get('http://127.0.0.1:5000/api/admin/drives', { headers: { Authorization: `Bearer ${token}` } });
         this.drives = res.data;
-      } catch (e) { this.errorMessage = "Failed to fetch drives."; }
+      } catch (e) { this.errorMessage = res.data.message; }
       finally { this.isLoading = false; }
     },
     async updateDrive(id, action) {
       try {
         const token = localStorage.getItem('access_token');
-        await axios.patch(`http://127.0.0.1:5000/api/admin/drives/${id}`, { action }, { headers: { Authorization: `Bearer ${token}` } });
-        this.successMessage = `Drive successfully ${action}.`;
+        const res =await axios.patch(`http://127.0.0.1:5000/api/admin/drives/${id}`, { action }, { headers: { Authorization: `Bearer ${token}` } });
+        this.successMessage = res.data.message;
         this.fetchDrives();
-      } catch (e) { this.errorMessage = "Failed to update drive."; }
+      } catch (e) { this.errorMessage = res.data.message; }
     }
   },
-  mounted() { this.fetchDrives(); }
+  mounted() { 
+    this.fetchDrives(); 
+  }
 };
 </script>
   
