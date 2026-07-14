@@ -100,7 +100,7 @@ export default {
           this.formData.application_deadline = this.formatDate(this.formData.application_deadline);
         }
       } catch (err) {
-        this.errorMsg = "Failed to load drive details.";
+        this.errorMsg = res.data.message;
       } finally {
         this.isLoading = false;
       }
@@ -116,7 +116,7 @@ export default {
         });
         this.$router.push('/company/dashboard');
       } catch (err) {
-        this.errorMsg = "Failed to update drive. Please try again.";
+        this.errorMsg = res.data.message;
       } finally {
         this.isSaving = false;
       }

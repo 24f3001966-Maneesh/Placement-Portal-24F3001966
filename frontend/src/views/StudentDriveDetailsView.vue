@@ -107,7 +107,7 @@ export default {
         this.studentCgpa = res.data.student_cgpa;
         this.studentIsActive = res.data.student_is_active;
       } catch (error) {
-        this.errorMsg = "Failed to load drive details.";
+        this.errorMsg = res.data.message;
       } finally {
         this.isLoading = false;
       }
@@ -124,7 +124,7 @@ export default {
         this.successMsg = "Application submitted successfully!";
         this.drive.has_applied = true; 
       } catch (error) {
-        this.errorMsg = error.response.data.message || "Failed to apply.";
+        this.errorMsg =  "Failed to apply.";
       } finally {
         this.isApplying = false;
       }

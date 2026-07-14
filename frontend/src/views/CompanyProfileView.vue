@@ -81,7 +81,7 @@
           });
           this.formData = res.data.company; 
         } catch (err) {
-          this.errorMsg = "Failed to load profile data.";
+          this.errorMsg = res.data.message;
         } finally {
           this.isLoading = false;
         }
@@ -97,7 +97,7 @@
           });
           this.successMsg = res.data.message;
         } catch (err) {
-          this.errorMsg = "Failed to update profile. " + (err.response?.data?.message || "");
+          this.errorMsg = res.data.message;
         } finally {
           this.isSaving = false;
         }

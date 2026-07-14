@@ -94,7 +94,7 @@ export default {
         this.$router.push('/company/dashboard');
       } catch (error) {
         if (error.response && error.response.data) {
-          this.errorMessage = error.response.data.message || "Failed to create drive.";
+          this.errorMessage = error.response.data.message ;
         } else {
           this.errorMessage = "An unexpected server error occurred.";
         }

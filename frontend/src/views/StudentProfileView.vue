@@ -83,7 +83,7 @@
           });
           this.formData = res.data.student;
         } catch (err) {
-          this.errorMsg = "Failed to load profile data.";
+          this.errorMsg = res.data.message;
         } finally {
           this.isLoading = false;
         }

@@ -134,9 +134,8 @@ class StudentExportResource(Resource):
         student = Student.query.filter_by(user_id=claims.get('user_id')).first_or_404()
         
 
-        from celery_worker import export_student_applications,monthly_admin_report
-        # TRIGGER THE CELERY JOB (The .delay() method pushes it to Redis instantly)
+        from celery_worker import export_student_applications
+        
         export_student_applications.delay(student.id, student.student_email)
-        monthly_admin_report()
-        # Immediately return a 202 Accepted status so the UI doesn't hang
+       
         return {"message": "Export job started! You will receive an email with the CSV attachment shortly."}, 202    

@@ -21,7 +21,7 @@
         <strong>Account Restricted:</strong> Your company profile is currently suspended. You cannot create or manage drives.
       </div>
 
-      <!-- ACTIVE DRIVES SECTION -->
+      
       <div class="card shadow-sm border-0 mb-5">
         <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
           <h5 class="mb-0 fw-bold text-success">Active Drives</h5>
@@ -74,7 +74,7 @@
         </div>
       </div>
 
-      <!-- CLOSED DRIVES SECTION -->
+      
       <div class="card shadow-sm border-0 mb-4">
         <div class="card-header bg-light py-3">
           <h5 class="mb-0 fw-bold text-secondary">Past / Closed Drives</h5>
@@ -141,10 +141,10 @@ export default {
         });
         
         this.companyData = res.data.company;
-        this.activeDrives = res.data.active_drives || [];
-        this.closedDrives = res.data.closed_drives || [];
+        this.activeDrives = res.data.active_drives ;
+        this.closedDrives = res.data.closed_drives ;
       } catch (err) {
-        this.errorMessage = "Failed to load dashboard data.";
+        this.errorMessage = res.data.message ;
       } finally {
         this.isLoading = false;
       }
@@ -152,14 +152,14 @@ export default {
     async updateDriveStatus(driveId, newStatus) {
       try {
         const token = localStorage.getItem('access_token');
-        await axios.patch(`http://127.0.0.1:5000/api/company/drives/${driveId}`, 
+        const res = await axios.patch(`http://127.0.0.1:5000/api/company/drives/${driveId}`, 
           { status: newStatus },
           { headers: { Authorization: `Bearer ${token}` } }
         );
-        this.successMessage = `Drive successfully ${newStatus}.`;
+        this.successMessage = res.data.message;
         this.fetchDashboard();
       } catch (err) {
-        this.errorMessage = "Failed to update drive status.";
+        this.errorMessage = res.data.message;
       }
     }
   },

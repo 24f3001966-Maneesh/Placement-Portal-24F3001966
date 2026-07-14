@@ -1,46 +1,35 @@
 import os
 import sys
-
 # --- CRITICAL FIX FOR macOS/LINUX FORKED WORKERS ---
 # This forces the child worker processes to look in the current 'backend' directory for files.
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
-
-
 import csv
 import io
 from celery import Celery
 from celery.schedules import crontab
 from mail_service import send_email, send_email_with_attachment
-
-# Import your Flask app and DB models so Celery can query the database
-
 from models import Student, Placement_drive, Company, Application
 from extensions import db
 
-celery_app = Celery('tasks', broker='redis://localhost:6379/0')
 
+celery_app = Celery('tasks', broker='redis://localhost:6379/0')
 celery_app.conf.update(
     timezone="Asia/Kolkata",
     enable_utc=False
 )
 
-# =====================================================================
-# 1. EXPLICIT JOB (Triggered by the Student UI)
-# =====================================================================
+
+# Tasks
 
 @celery_app.task()
 def export_student_applications(student_id, student_email):
-    """Explicit Job: Generates a CSV of application history and emails it."""
+   
     from app import app
     with app.app_context():
-        # Query the detailed application history
-        history = db.session.query(Application, Placement_drive, Company).join(
-            Placement_drive, Application.drive_id == Placement_drive.id
-        ).join(
-            Company, Placement_drive.company_id == Company.id
-        ).filter(Application.student_id == student_id).all()
+       
+        history = db.session.query(Application, Placement_drive, Company).join(Placement_drive, Application.drive_id == Placement_drive.id).join( Company, Placement_drive.company_id == Company.id).filter(Application.student_id == student_id).all()
 
-        # Build the CSV in memory
+    
         si = io.StringIO()
         cw = csv.writer(si)
         cw.writerow(['Student ID', 'Company Name', 'Drive Title', 'Application Status', 'Date Applied'])
@@ -68,13 +57,11 @@ def export_student_applications(student_id, student_email):
     return f"Export CSV successfully sent to {student_email}"
 
 
-# =====================================================================
-# 2. IMPLICIT JOBS (Scheduled by Celery Beat)
-# =====================================================================
+
 
 @celery_app.task()
 def daily_drive_reminder():
-    """Implicit Job: Runs daily to notify active students about new drives."""
+
     from app import app
     with app.app_context():
         active_drives = Placement_drive.query.filter_by(status='approved').all()
@@ -93,7 +80,7 @@ def daily_drive_reminder():
 
 @celery_app.task()
 def monthly_admin_report():
-    """Implicit Job: Runs on the 1st of every month to send a report to the Admin."""
+
     from app import app
     with app.app_context():
         total_students = Student.query.count()
@@ -114,17 +101,15 @@ def monthly_admin_report():
     return "Monthly report sent to Admin."
 
 
-# =====================================================================
-# CELERY BEAT SCHEDULE
-# =====================================================================
+
 celery_app.conf.beat_schedule = {
     'daily-student-reminder': {
         'task': 'celery_worker.daily_drive_reminder',
-        'schedule': crontab(hour=12, minute=59) # Every day at 6:00 PM
+        'schedule': crontab(hour=8, minute=0) 
     },
     'monthly-admin-report': {
         'task': 'celery_worker.monthly_admin_report',
-        'schedule': crontab(hour=12, minute=59)
-        # 'schedule': crontab(minute=0, hour=8, day_of_month=1) # 1st of every month at 8:00 AM
+        # 'schedule': crontab(hour=10, minute=35)
+        'schedule': crontab(minute=0, hour=8, day_of_month=1) 
     }
 }

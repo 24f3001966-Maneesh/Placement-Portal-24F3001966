@@ -26,13 +26,13 @@
         <div class="col-md-6">
           <div class="card border-0 shadow-sm bg-primary text-white p-3 h-100">
             <h6 class="text-uppercase small opacity-75">Total Applications Sent</h6>
-            <h1 class="display-5 fw-bold mb-0">{{ stats.applied || 0 }}</h1>
+            <h1 class="display-5 fw-bold mb-0">{{ stats.applied  }}</h1>
           </div>
         </div>
         <div class="col-md-6">
           <div class="card border-0 shadow-sm bg-success text-white p-3 h-100">
             <h6 class="text-uppercase small opacity-75">Offers / Selections</h6>
-            <h1 class="display-5 fw-bold mb-0">{{ stats.selected || 0 }}</h1>
+            <h1 class="display-5 fw-bold mb-0">{{ stats.selected  }}</h1>
           </div>
         </div>
       </div>
@@ -108,8 +108,8 @@ export default {
         });
         
         this.studentData = res.data.student;
-        this.stats = res.data.stats || {};
-        this.availableDrives = res.data.available_drives || [];
+        this.stats = res.data.stats ;
+        this.availableDrives = res.data.available_drives ;
       } catch (err) {
         console.error("Failed to load dashboard:", err);
       } finally {

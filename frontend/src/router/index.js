@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-// --- Explicit Top-Level Component Imports ---
 
 // 1. Authentication
 import LoginView from '../views/LoginView.vue'

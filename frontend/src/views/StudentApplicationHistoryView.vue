@@ -66,8 +66,8 @@ export default {
     return {
        applications: [],
        isLoading: true,
-       isExporting: false,       // State for button loading text
-       exportMessage: ''         // State for the success alert
+       isExporting: false,       
+       exportMessage: ''         
     }; 
   },
   methods: {
@@ -93,16 +93,13 @@ export default {
       this.exportMessage = '';
       try {
         const token = localStorage.getItem('access_token');
-        // Trigger the backend task
         const res = await axios.post('http://127.0.0.1:5000/api/student/export', {}, {
           headers: { Authorization: `Bearer ${token}` }
         });
         
-        // Display the backend response ("Export job started!...")
         this.exportMessage = res.data.message; 
         
-        // Auto-hide the message after 5 seconds
-        setTimeout(() => { this.exportMessage = ''; }, 5000);
+        setTimeout(() => { this.exportMessage = ''; },3000);
       } catch (err) {
         alert("Failed to trigger export job.");
       } finally {

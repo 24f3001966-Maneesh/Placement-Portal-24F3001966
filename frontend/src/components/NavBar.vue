@@ -29,7 +29,6 @@
       };
     },
     watch: {
-      // Automatically re-evaluate auth state whenever the URL changes
       $route() {
         this.checkAuth();
       }
@@ -41,7 +40,6 @@
         this.userRole = localStorage.getItem('user_role') || '';
       },
       logout() {
-        // Clear all secure tokens
         localStorage.removeItem('access_token');
         localStorage.removeItem('user_role');
         localStorage.removeItem('username');

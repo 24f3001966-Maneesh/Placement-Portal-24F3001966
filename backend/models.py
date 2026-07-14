@@ -1,9 +1,5 @@
 from extensions import db
 
-# ==================== MODELS ====================
-
-
-
 class User(db.Model):
     __tablename__ = 'user'
     
@@ -12,7 +8,6 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(20), nullable=False) 
 
-    # One-to-One Relationships for profiles
     student_profile = db.relationship('Student', backref='user', uselist=False, cascade="all, delete-orphan")
     company_profile = db.relationship('Company', backref='user', uselist=False, cascade="all, delete-orphan")
 
@@ -94,7 +89,7 @@ class Placement_drive(db.Model):
     drive_name = db.Column(db.String(150), nullable=False) 
     job_title = db.Column(db.String(150), nullable=False) 
     job_description = db.Column(db.Text, nullable=False) 
-    skills_required = db.Column(db.String(255)) # Added per requirements
+    skills_required = db.Column(db.String(255)) 
     eligibility_criteria = db.Column(db.Text) 
     salary = db.Column(db.Integer)
     location = db.Column(db.String(100))
@@ -160,5 +155,3 @@ class Placement(db.Model):
             "joining_date": self.joining_date.isoformat() if self.joining_date else None
         }
     
-
-# END Of Models
